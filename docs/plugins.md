@@ -188,5 +188,6 @@ The path of a picture in the plugin's folder, or in the one in `SIFT_DATA`. Sift
 | `open` | Opens a URL |
 | `copy` | Copies, like `copy` above |
 | `run` | Runs the command again, with these arguments added to its own |
+| `command` | Opens the command of the same plugin with this `id`, such as from a [widget](#widget). Sift 0.9.0 and earlier don't know this key, and use one of the others if there is one too |
 
 Optional: a `shortcut` such as `"cmd+shift+m"` (`cmd`, `shift`, `opt`, `ctrl`), or `"left"`, `"right"`, or `"space"`, which work alone while the search field is empty, and `confirm`, a question to ask first.

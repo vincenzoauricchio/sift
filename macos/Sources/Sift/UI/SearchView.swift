@@ -157,7 +157,7 @@ struct SearchView: View {
 
     @ViewBuilder
     private func widgetKeys(_ widget: PluginWidgetModel) -> some View {
-        if let first = widget.actions.first {
+        if let first = widget.actions.returnFirst.first {
             KeyHint(action: "Actions", keys: "⌘K")
             KeyHint(action: first.title)
         } else if case .problem = widget.content {

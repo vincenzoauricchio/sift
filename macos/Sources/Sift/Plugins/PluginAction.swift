@@ -7,6 +7,8 @@ struct PluginAction: Decodable {
         case copy(PluginCopy)
         /// Runs the plugin again with these arguments.
         case run([String])
+        /// Opens the command of the same plugin with this id.
+        case command(String)
     }
 
     let title: String
@@ -20,7 +22,7 @@ struct PluginAction: Decodable {
     let effect: Effect
 
     private enum CodingKeys: String, CodingKey {
-        case title, icon, shortcut, confirm, open, copy, run
+        case title, icon, shortcut, confirm, command, open, copy, run
         case isDefault = "default"
     }
 
@@ -31,7 +33,11 @@ struct PluginAction: Decodable {
         isDefault = try container.decodeIfPresent(Bool.self, forKey: .isDefault) ?? false
         shortcut = try container.decodeIfPresent(PluginShortcut.self, forKey: .shortcut)
         confirm = try container.decodeIfPresent(String.self, forKey: .confirm)
-        if let url = try container.decodeIfPresent(URL.self, forKey: .open) {
+        // First, so that a plugin can add another key for versions of Sift
+        // that don't know this one.
+        if let id = try container.decodeIfPresent(String.self, forKey: .command) {
+            effect = .command(id)
+        } else if let url = try container.decodeIfPresent(URL.self, forKey: .open) {
             effect = .open(url)
         } else if let copy = try container.decodeIfPresent(PluginCopy.self, forKey: .copy) {
             effect = .copy(copy)
@@ -39,7 +45,7 @@ struct PluginAction: Decodable {
             effect = .run(arguments)
         } else {
             throw DecodingError.dataCorrupted(.init(
-                codingPath: decoder.codingPath, debugDescription: "An action needs “open”, “copy”, or “run”"
+                codingPath: decoder.codingPath, debugDescription: "An action needs “open”, “copy”, “run”, or “command”"
             ))
         }
     }

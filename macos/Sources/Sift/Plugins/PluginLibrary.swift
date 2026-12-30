@@ -32,6 +32,14 @@ final class PluginLibrary {
         }
     }
 
+    /// The command with this id in the plugin that `other` belongs to.
+    func command(_ id: String, besides other: PluginCommand) throws -> PluginCommand {
+        guard let command = commands.first(where: { $0.id == "plugin:\(other.pluginID)/\(id)" }) else {
+            throw PluginError("This plugin has no command “\(id)”.")
+        }
+        return command
+    }
+
     /// Otherwise a new plugin in a folder with the same name could run its
     /// widgets without being asked.
     func turnOffWidgets(of pluginID: String) {

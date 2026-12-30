@@ -19,14 +19,23 @@ final class PluginModel {
 
     /// Called when there is nothing left to do here.
     @ObservationIgnored var onFinish: () -> Void = {}
+    @ObservationIgnored private let library: PluginLibrary
     /// What commands showed last, so that they open without waiting.
     @ObservationIgnored private var lastContents: [PluginCall: PluginContent] = [:]
+
+    init(library: PluginLibrary) {
+        self.library = library
+    }
 
     var page: PluginPage? { pages.last }
 
     func open(_ command: PluginCommand) {
         // Otherwise there may be news from an action that outlived its page.
         if !pages.isEmpty { close() }
+        openPage(of: command)
+    }
+
+    private func openPage(of command: PluginCommand) {
         let call = PluginCall(command: command)
         push(PluginPage(call: call, content: lastContents[call]))
         page?.load()
@@ -128,6 +137,13 @@ final class PluginModel {
             let call = PluginCall(command: command, arguments: arguments)
             run(call, title: action.title) { [weak self] in
                 self?.follow($0, from: call, canReload: action.confirm == nil)
+            }
+        case .command(let id):
+            guard let current = page?.call.command else { return }
+            do {
+                openPage(of: try library.command(id, besides: current))
+            } catch {
+                message = PluginMessage(text: error.localizedDescription, style: .failure)
             }
         }
     }

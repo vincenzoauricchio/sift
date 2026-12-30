@@ -22,6 +22,7 @@ final class PluginWidgetsModel {
     @ObservationIgnored var onLayoutChanged: () -> Void = {}
     /// Called when the user is done here.
     @ObservationIgnored var onFinish: () -> Void = {}
+    @ObservationIgnored var onCommand: (PluginCommand) -> Void = { _ in }
     @ObservationIgnored private let library: PluginLibrary
 
     init(library: PluginLibrary) {
@@ -130,6 +131,14 @@ final class PluginWidgetsModel {
         case .run(let arguments):
             let hasStarted = selected?.run(arguments) { [weak self] in self?.accept($0) }
             if hasStarted != true { NSSound.beep() }
+        case .command(let id):
+            guard let widget = selected?.command else { return }
+            do {
+                onCommand(try library.command(id, besides: widget))
+                onFinish()
+            } catch {
+                message = PluginMessage(text: error.localizedDescription, style: .failure)
+            }
         }
     }
 

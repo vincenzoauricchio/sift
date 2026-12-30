@@ -10,9 +10,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let clipboard = ClipboardRecorder()
     private let plugins = PluginLibrary()
     private lazy var searchModel = SearchModel(engine: engine, indexer: indexer, plugins: plugins)
-    private lazy var searchPanel = SearchPanel(model: searchModel, widgets: PluginWidgetsModel(library: plugins))
+    private lazy var widgets = PluginWidgetsModel(library: plugins)
+    private lazy var searchPanel = SearchPanel(model: searchModel, widgets: widgets)
     private lazy var clipboardPanel = ClipboardPanel(model: ClipboardModel(recorder: clipboard))
-    private lazy var pluginPanel = PluginPanel(model: PluginModel()) { [weak self] in self?.searchPanel.show() }
+    private lazy var pluginPanel = PluginPanel(model: PluginModel(library: plugins)) { [weak self] in self?.searchPanel.show() }
     private lazy var settings = SettingsWindow(
         model: SettingsModel(
             engine: engine, indexer: indexer, clipboard: clipboard, plugins: plugins,
@@ -38,6 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         engine.setPackages(extensions: ClutterFilter.indexRules(home: NSHomeDirectory()).packages)
         if PluginSetting.isOn { PluginEnvironment.prepare() }
         searchModel.onCommand = { [weak self] in self?.run($0) }
+        widgets.onCommand = { [weak self] in self?.run(.plugin($0)) }
         logger.info("Full Disk Access: \(FullDiskAccess.isGranted)")
         let scan = { [engine] in
             let apps = AppDiscovery.installedApps()
