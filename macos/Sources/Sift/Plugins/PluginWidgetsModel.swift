@@ -139,6 +139,8 @@ final class PluginWidgetsModel {
             } catch {
                 message = PluginMessage(text: error.localizedDescription, style: .failure)
             }
+        case .unknown:
+            message = .unknown(action)
         }
     }
 
