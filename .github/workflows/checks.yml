@@ -1,0 +1,46 @@
+name: Checks
+
+on:
+  pull_request:
+  # Two PRs that each pass can still break main together.
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a PR replaces the run before it. On main, each one finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The rust-version in Cargo.toml. Newer ones add warnings to Clippy, which
+  # would fail PRs that didn't cause them.
+  RUSTUP_TOOLCHAIN: "1.87"
+
+jobs:
+  core:
+    name: Test the core
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component clippy
+      - run: cargo test --workspace --locked
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  app:
+    name: Build the app
+    # Needs the SDK of macOS 26 for its look there.
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: ./scripts/build.sh
+      - run: codesign --verify --strict build/Sift.app
