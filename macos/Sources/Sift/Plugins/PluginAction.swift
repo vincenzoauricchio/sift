@@ -9,6 +9,9 @@ struct PluginAction: Decodable {
         case run([String])
         /// Opens the command of the same plugin with this id.
         case command(String)
+        /// Something that only newer versions of Sift can do. The action keeps
+        /// its place, because without it Return would run the next one.
+        case unknown
     }
 
     let title: String
@@ -44,10 +47,14 @@ struct PluginAction: Decodable {
         } else if let arguments = try container.decodeIfPresent([String].self, forKey: .run) {
             effect = .run(arguments)
         } else {
-            throw DecodingError.dataCorrupted(.init(
-                codingPath: decoder.codingPath, debugDescription: "An action needs “open”, “copy”, “run”, or “command”"
-            ))
+            effect = .unknown
         }
+    }
+}
+
+extension PluginMessage {
+    static func unknown(_ action: PluginAction) -> PluginMessage {
+        PluginMessage(text: "This version of Sift can’t do “\(action.title)”.", style: .failure)
     }
 }
 

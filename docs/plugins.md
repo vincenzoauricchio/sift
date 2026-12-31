@@ -188,6 +188,8 @@ The path of a picture in the plugin's folder, or in the one in `SIFT_DATA`. Sift
 | `open` | Opens a URL |
 | `copy` | Copies, like `copy` above |
 | `run` | Runs the command again, with these arguments added to its own |
-| `command` | Opens the command of the same plugin with this `id`, such as from a [widget](#widget). Sift 0.9.0 and earlier don't know this key, and use one of the others if there is one too |
+| `command` | Opens the command of the same plugin with this `id`, such as from a [widget](#widget). Needs Sift 0.10.0 |
+
+If Sift doesn't know what an action does, because it needs a newer version or its key is misspelled, the action stays in its place and only shows a message. For those versions, you can add one of the other keys to the same action, and they use that. Sift 0.10.0 and earlier refuse the whole answer instead, unless there is such a key.
 
 Optional: a `shortcut` such as `"cmd+shift+m"` (`cmd`, `shift`, `opt`, `ctrl`), or `"left"`, `"right"`, or `"space"`, which work alone while the search field is empty, and `confirm`, a question to ask first.

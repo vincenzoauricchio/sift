@@ -140,11 +140,14 @@ final class PluginModel {
             }
         case .command(let id):
             guard let current = page?.call.command else { return }
+            message = nil
             do {
                 openPage(of: try library.command(id, besides: current))
             } catch {
                 message = PluginMessage(text: error.localizedDescription, style: .failure)
             }
+        case .unknown:
+            message = .unknown(action)
         }
     }
 
